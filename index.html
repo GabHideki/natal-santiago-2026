@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SECRET SANTA 2026 // @santiagocalebe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0e;
+      --box-bg: #000000;
+      --border: #ffffff;
+      --accent-red: #e63946;
+      --accent-gold: #ffd166;
+      --accent-green: #06d6a0;
+      --text: #f1faee;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'VT323', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Neve no fundo */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Topo estilo HUD de RPG */
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border: 4px solid var(--border);
+      background: var(--box-bg);
+      padding: 12px 18px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.68rem;
+      box-shadow: 0 0 20px rgba(230, 57, 70, 0.25);
+    }
+
+    .hud-tag {
+      color: var(--accent-red);
+    }
+
+    /* Arte ASCII / Emblema Central */
+    .stage {
+      border: 4px solid var(--border);
+      background: linear-gradient(180deg, #12121a 0%, #050508 100%);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .ascii-art {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.78rem;
+      line-height: 1.2;
+      color: var(--accent-red);
+      white-space: pre;
+      display: inline-block;
+      text-align: left; /* <-- Isso impede as linhas de entortarem */
+      text-shadow: 0 0 8px rgba(230, 57, 70, 0.6);
+      margin-bottom: 14px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .stage-subtitle {
+      font-size: 1.4rem;
+      color: var(--accent-gold);
+      letter-spacing: 1px;
+    }
+
+    /* Caixa de Diálogo Estilo Deltarune */
+    .dialogue-box {
+      border: 4px solid var(--border);
+      background: var(--box-bg);
+      padding: 24px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 6px 6px 0px var(--accent-red);
+    }
+
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--accent-green);
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.75rem;
+    }
+
+    .dialogue-text {
+      font-size: 1.65rem;
+      line-height: 1.4;
+      min-height: 95px;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 20px;
+      background: var(--text);
+      animation: blink 0.8s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Botões de Ação */
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      background: #000;
+      color: var(--text);
+      border: 3px solid var(--border);
+      padding: 10px 16px;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.65rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+
+    .choices button:hover::before {
+      content: "♥";
+      color: var(--accent-red);
+    }
+
+    /* Card Final de Revelação + Trilha Sonora */
+    .gift-card {
+      display: none;
+      border: 4px solid var(--accent-gold);
+      background: #0d0d14;
+      padding: 24px;
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .gift-title {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .gift-message {
+      font-size: 1.5rem;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .player-wrapper {
+      border: 2px dashed var(--accent-red);
+      padding: 14px;
+      background: rgba(230, 57, 70, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 1.3rem;
+    }
+
+    .yt-link {
+      color: var(--accent-gold);
+      text-decoration: none;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.58rem;
+      border: 2px solid var(--accent-gold);
+      padding: 6px 10px;
+    }
+
+    .yt-link:hover {
+      background: var(--accent-gold);
+      color: #000;
+    }
+
+    .footer-sign {
+      text-align: right;
+      font-size: 1.35rem;
+      color: var(--accent-green);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="container">
+    <!-- Barra Superior -->
+    <div class="hud-bar">
+      <span>PLAYER: <span class="hud-tag">@SANTIAGOCALEBE</span></span>
+      <button id="music-toggle" style="padding: 6px 10px; font-size: 0.6rem;">🔊 TOCAR SOM 8-BIT</button>
+    </div>
+
+    <!-- Palco Visual -->
+    <div class="stage">
+      <div class="ascii-art">
+      *    .  *       .             *
+   .     _\/_     .      *    .       *
+          /\          *         .
+         /  \     [ SECRET SANTA 2026 ]
+        / ** \     Servidor dos Programadores
+       /______\   .        *          .
+         ||||       "SCREAM" EDITION
+      </div>
+      <div class="stage-subtitle">🎄 QUEST DESBLOQUEADA: NATAL DO DEV 🎸</div>
+    </div>
+
+    <!-- Caixa de Diálogo Interativa -->
+    <div class="dialogue-box" id="dialogue-box">
+      <div>
+        <div class="dialogue-header" id="speaker-name">[ SISTEMA // &lt;SdP/&gt; ]</div>
+        <div class="dialogue-text">
+          <span id="typed-text"></span><span class="cursor"></span>
+        </div>
+      </div>
+
+      <div class="choices" id="choices-container"></div>
+    </div>
+
+    <!-- Cartão Final (Aparece ao concluir os diálogos) -->
+    <div class="gift-card" id="gift-card">
+      <div class="gift-title">★ ITEM LENDÁRIO DESBLOQUEADO!</div>
+      <div class="gift-message">
+        Feliz Natal, <strong>Santiago</strong>! 🎅🤘<br><br>
+        Como você pediu <em>sites, tools e código</em>, resolvi juntar tudo num mini-quest feito especialmente pra você — misturando Fullstack, estética gamedev e aquele som pesado.<br><br>
+        Que 2027 venha cheio de deploys sem bug na sexta-feira, projetos irados e muito som no fone!
+      </div>
+
+      <div class="player-wrapper">
+        <div class="player-header">
+          <span>🎵 <strong>TRILHA OFICIAL DA QUEST:</strong> Avenged Sevenfold — Scream</span>
+          <a class="yt-link" href="https://www.youtube.com/watch?v=Hg7lIkZdTPk" target="_blank" rel="noopener">▶ ABRIR NO YOUTUBE</a>
+        </div>
+        <!-- O player será injetado aqui no momento exato do clique -->
+        <div id="auto-player-container"></div>
+      </div>
+
+      <div class="footer-sign">
+        —  Gabriel Hideki (&lt;SdP/&gt; 2026)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Motor de Áudio 8-Bit (Web Audio API)
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+    let isPlayingMusic = false;
+    let musicLoopTimer = null;
+    let masterVolume = 0.5;
+
+    function playNote(freq, duration, type = 'sawtooth', vol = 0.05) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        const finalVol = Math.min(vol * masterVolume, 0.35); // Limita para não estourar o áudio
+        gain.gain.setValueAtTime(finalVol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // Riff chiptune estilo metal/rock pesado em Ré menor
+    const metalRiff = [
+      { f: 146.83, d: 0.16 }, // D3
+      { f: 146.83, d: 0.16 }, // D3
+      { f: 174.61, d: 0.16 }, // F3
+      { f: 146.83, d: 0.16 }, // D3
+      { f: 220.00, d: 0.24 }, // A3
+      { f: 207.65, d: 0.24 }, // G#3
+      { f: 196.00, d: 0.24 }, // G3
+      { f: 174.61, d: 0.24 }, // F3
+      { f: 146.83, d: 0.16 }, // D3
+      { f: 164.81, d: 0.16 }, // E3
+      { f: 174.61, d: 0.16 }, // F3
+      { f: 130.81, d: 0.32 }  // C3
+    ];
+
+    let stepIndex = 0;
+    const musicBtn = document.getElementById("music-toggle");
+
+    function startMusic() {
+      if (isPlayingMusic) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      isPlayingMusic = true;
+      musicBtn.textContent = "🔊 MÚSICA: ON";
+      musicBtn.style.borderColor = "#06d6a0";
+      musicBtn.style.color = "#06d6a0";
+
+      function nextStep() {
+        if (!isPlayingMusic) return;
+        const note = metalRiff[stepIndex % metalRiff.length];
+        playNote(note.f, note.d * 0.9, 'sawtooth', 0.045);
+        playNote(note.f / 2, note.d * 0.9, 'triangle', 0.06);
+        stepIndex++;
+        musicLoopTimer = setTimeout(nextStep, note.d * 1000);
+      }
+      nextStep();
+    }
+
+    function stopMusic() {
+      isPlayingMusic = false;
+      clearTimeout(musicLoopTimer);
+      musicBtn.textContent = "🔇 MÚSICA: OFF";
+      musicBtn.style.borderColor = "#ffffff";
+      musicBtn.style.color = "#f1faee";
+    }
+
+    musicBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isPlayingMusic) stopMusic();
+      else startMusic();
+    });
+
+    // Inicia o synth automaticamente no primeiro clique na tela
+    document.addEventListener("click", () => {
+      if (!isPlayingMusic && document.getElementById("gift-card").style.display !== "block") {
+        startMusic();
+      }
+    }, { once: true });
+
+    function playWinJingle() {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playNote(n, 0.22, 'square', 0.06), idx * 120);
+      });
+    }
+
+    // 2. Roteiro da Quest
+    const story = {
+      start: {
+        speaker: "[ SISTEMA // <SdP/> ]",
+        text: "* Um pacote misterioso compilado às pressas apareceu no seu terminal! Detectamos assinatura Fullstack e energia de Avenged Sevenfold.",
+        choices: [
+          { label: "Inspecionar código", next: "inspect" },
+          { label: "Aumentar o volume", next: "music" }
+        ]
+      },
+      inspect: {
+        speaker: "[ ANALISADOR DE REPO ]",
+        text: "* Verificando logs... 5 a 6 anos codando, mandando bem no Frontend, Backend e criando coisas próprias como a HxLang. Nível de respeito: MÁXIMO.",
+        choices: [
+          { label: "Abrir o presente", next: "reveal" }
+        ]
+      },
+      music: {
+        speaker: "[ AMPLIFICADOR // A7X ]",
+        text: "* Riff em 8-bit no talo! Nada melhor que metal e café para fechar o ano com chave de ouro no Servidor dos Programadores.",
+        choices: [
+          { label: "← Voltar", next: "start" }
+        ]
+      },
+      reveal: {
+        speaker: "[ AMIGO SECRETO 2026 ]",
+        text: "* Descriptografia concluída! Preparado para receber sua mensagem de Natal?",
+        choices: [
+          { label: "RESGATAR RECOMPENSA", next: "finish" }
+        ]
+      }
+    };
+
+    const typedTextEl = document.getElementById("typed-text");
+    const speakerEl = document.getElementById("speaker-name");
+    const choicesEl = document.getElementById("choices-container");
+    let typingTimer = null;
+
+    function renderNode(nodeKey) {
+      if (nodeKey === "finish") {
+        // Para o synth 8-bit para não misturar com a música real
+        stopMusic();
+        playWinJingle();
+
+        document.getElementById("dialogue-box").style.display = "none";
+        document.getElementById("gift-card").style.display = "block";
+
+        // Injeta o player do YouTube com autoplay logo após o clique do usuário
+        const playerContainer = document.getElementById("auto-player-container");
+        playerContainer.innerHTML = `
+          <iframe 
+            width="100%" 
+            height="200" 
+            style="border-radius: 8px; display: block; border: none;"
+            src="https://www.youtube.com/embed/Hg7lIkZdTPk?autoplay=1&rel=0" 
+            title="Avenged Sevenfold - Scream"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+          </iframe>
+        `;
+        return;
+      }
+
+      const node = story[nodeKey];
+      speakerEl.textContent = node.speaker;
+      typedTextEl.textContent = "";
+      choicesEl.innerHTML = "";
+      clearInterval(typingTimer);
+
+      let i = 0;
+      typingTimer = setInterval(() => {
+        if (i < node.text.length) {
+          typedTextEl.textContent += node.text.charAt(i);
+          if (i % 3 === 0) playNote(340 + Math.random() * 60, 0.03, 'square', 0.02);
+          i++;
+        } else {
+          clearInterval(typingTimer);
+          node.choices.forEach(choice => {
+            const btn = document.createElement("button");
+            btn.textContent = choice.label;
+            btn.onclick = () => {
+                if (choice.next === "music") {
+                    masterVolume = 2.5; // Aumenta o volume real do synth 8-bit
+                    if (!isPlayingMusic) startMusic();
+                }
+                playNote(620, 0.08, 'square', 0.05);
+                renderNode(choice.next);
+            };
+            choicesEl.appendChild(btn);
+          });
+        }
+      }, 24);
+    }
+
+    // 3. Efeito de neve em Canvas
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const flakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3 + 1,
+      d: Math.random() * 1 + 0.5
+    }));
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      for (const f of flakes) {
+        f.y += f.d;
+        if (f.y > height) {
+          f.y = -5;
+          f.x = Math.random() * width;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    drawSnow();
+    renderNode("start");
+  </script>
+</body>
+</html>
